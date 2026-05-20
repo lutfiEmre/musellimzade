@@ -34,7 +34,7 @@ export default function AdminLogin() {
       } else {
         setError(data.error || 'Giriş başarısız');
       }
-    } catch (err) {
+    } catch {
       setError('Bir hata oluştu. Lütfen tekrar deneyin.');
     } finally {
       setLoading(false);

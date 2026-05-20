@@ -39,7 +39,7 @@ export default function AdminPanel() {
         setAuthenticated(false);
         router.push('/admin/login');
       }
-    } catch (err) {
+    } catch {
       setAuthenticated(false);
       router.push('/admin/login');
     } finally {
@@ -162,6 +162,7 @@ export default function AdminPanel() {
     }
   };
 
+  /* eslint-disable react-hooks/exhaustive-deps */
   useEffect(() => {
     checkAuthentication();
     // Her 30 saniyede bir güncelle (sadece authenticated ise)
@@ -172,6 +173,7 @@ export default function AdminPanel() {
     }, 30000);
     return () => clearInterval(interval);
   }, [authenticated]);
+  /* eslint-enable react-hooks/exhaustive-deps */
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleString('tr-TR');

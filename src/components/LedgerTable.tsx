@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { LedgerEntry, LedgerStats } from '@/types/admin';
 import { 
   saveLedgerEntry, 
@@ -36,10 +36,6 @@ export default function LedgerTable({ onStatsUpdate }: LedgerTableProps) {
   });
 
   useEffect(() => {
-    loadEntries();
-  }, []);
-
-  useEffect(() => {
     // Toplam tutar ve güncel borcu otomatik hesapla
     const totalAmount = formData.eggQuantity * formData.eggPrice;
     const currentDebt = formData.previousDebt + totalAmount;
@@ -51,33 +47,31 @@ export default function LedgerTable({ onStatsUpdate }: LedgerTableProps) {
     }));
   }, [formData.eggQuantity, formData.eggPrice, formData.previousDebt]);
 
-  const loadEntries = () => {
+  const loadEntries = useCallback(() => {
     try {
       setLoading(true);
       const loadedEntries = getLedgerEntries();
       setEntries(loadedEntries);
-      calculateStats(loadedEntries);
+      const customers = getCustomers();
+      const today = new Date().toISOString().split('T')[0];
+      const stats: LedgerStats = {
+        totalCustomers: customers.length,
+        totalDebt: customers.reduce((sum, customer) => sum + customer.currentDebt, 0),
+        totalTransactions: loadedEntries.length,
+        todayTransactions: loadedEntries.filter(entry => entry.date === today).length
+      };
+      onStatsUpdate?.(stats);
     } catch (err) {
       console.error('Error loading entries:', err);
       setError('Veriler yüklenirken hata oluştu');
     } finally {
       setLoading(false);
     }
-  };
+  }, [onStatsUpdate]);
 
-  const calculateStats = (ledgerEntries: LedgerEntry[]) => {
-    const customers = getCustomers();
-    const today = new Date().toISOString().split('T')[0];
-    
-    const stats: LedgerStats = {
-      totalCustomers: customers.length,
-      totalDebt: customers.reduce((sum, customer) => sum + customer.currentDebt, 0),
-      totalTransactions: ledgerEntries.length,
-      todayTransactions: ledgerEntries.filter(entry => entry.date === today).length
-    };
-
-    onStatsUpdate?.(stats);
-  };
+  useEffect(() => {
+    loadEntries();
+  }, [loadEntries]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
